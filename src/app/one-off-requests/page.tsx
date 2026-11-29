@@ -9,6 +9,14 @@ export const metadata: Metadata = {
 
 const ONE_OFF_REQUESTS = [
   {
+    title: "Weekly Infrastructure M&A Briefing — November 21–27, 2026",
+    description:
+      "Infrastructure sponsor transactions for the week, with year-to-date deal counts by sector and region.",
+    href: "/one-off-requests/weekly-briefing-2026-11-28.html",
+    format: "Outlook HTML",
+    date: "Nov 2026",
+  },
+  {
     title: "Montauk Renewables maintenance capex",
     description:
       "Five years of quarterly disclosures, management’s explanation of sustaining and expansion spending, and the effect on EBITDA-based valuation. Includes the sourcebook.",
