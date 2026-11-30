@@ -10,6 +10,7 @@ import { parseEditorialBriefing } from "@/modules/briefings/editorial";
 import { hasVerifiedBriefingMembership } from "@/modules/briefings/membership";
 import { listPublishedBriefingEditions } from "@/modules/briefings/publication";
 import { getLatestDealDate } from "@/modules/deals/queries";
+import ArchivedBriefing from "./ArchivedBriefing";
 import styles from "./briefing.module.css";
 
 export const dynamic = "force-dynamic";
@@ -122,6 +123,7 @@ export default async function WeeklyBriefingPage({ searchParams }: PageProps) {
   ]);
   const { edition, cards, coverageStart, coverageEnd } = issue;
   const cover = editionCovers[edition];
+  const showOriginal = edition === "2026-11-28";
   const sections = new Map<string, Briefing["cards"]>();
   for (const card of cards) {
     const sector = card.sector || "Other infrastructure";
@@ -139,7 +141,7 @@ export default async function WeeklyBriefingPage({ searchParams }: PageProps) {
   const trackerHref = verified ? `/tracker?briefing=${edition}&via=briefing` : "/tracker";
 
   return (
-    <article className={styles.page} data-briefing-edition={edition} data-briefing-deal-list={verified ? "verified" : "editorial-only"}>
+    <article className={showOriginal ? `${styles.page} ${styles.original}` : styles.page} data-briefing-edition={edition} data-briefing-deal-list={verified ? "verified" : "editorial-only"}>
       <div className={styles.inner}>
         <header className={styles.masthead}>
           <div><p className={styles.mastheadTitle}>Weekly briefing</p><p className={styles.issueDate}>Edition date <time dateTime={edition}>{fullDate.format(dateOf(edition))}</time></p></div>
@@ -156,6 +158,7 @@ export default async function WeeklyBriefingPage({ searchParams }: PageProps) {
           </div>
         </header>
 
+        {showOriginal ? <ArchivedBriefing html={document.documentMarkup} title={`${issue.title} · ${coverage}`} /> : <>
         <section className={cover ? styles.cover : styles.archiveCover} aria-labelledby="briefing-headline">
           <div className={styles.coverCopy}>
             {cover && <p className={styles.kicker}>{cover.section}</p>}
@@ -209,11 +212,12 @@ export default async function WeeklyBriefingPage({ searchParams }: PageProps) {
           <div className={styles.activityHeading}><h2>Year-to-date activity</h2><p>Deal counts through {fullDate.format(dateOf(coverageEnd))}</p></div>
           <div className={styles.charts}><ActivityChart heading="Sector" rows={issue.charts.sector} /><ActivityChart heading="Region" rows={issue.charts.region} /></div>
         </section>}
+        </>}
         <nav className={styles.editionNav} aria-label="Edition navigation">
           {older && <Link href={editionHref(older)}><ChevronLeft size={15} aria-hidden="true" />Older edition</Link>}
           {newer && <Link href={editionHref(newer)}>Newer edition<ChevronRight size={15} aria-hidden="true" /></Link>}
           {!isLatest && published.length > 0 && <a href="/email-format/latest"><Mail size={14} aria-hidden="true" />Latest email version</a>}
-          <Link href="/tracker">All deals<ArrowRight size={15} aria-hidden="true" /></Link>
+          <Link href={showOriginal ? trackerHref : "/tracker"}>{showOriginal ? (verified ? "View these deals" : "Browse all deals") : "All deals"}<ArrowRight size={15} aria-hidden="true" /></Link>
         </nav>
       </div>
     </article>
