@@ -6,6 +6,10 @@
   background: var(--bg-surface);
   color: var(--text-primary);
 }
+.original { --briefing-green: #442142; --briefing-line: #d6cfae; }
+.original .inner { max-width: 740px; padding-inline: 0; }
+.original .masthead, .original .editionNav { margin-inline: 16px; }
+.originalFrame { display: block; width: 100%; height: 85vh; border: 0; }
 .inner { max-width: 1248px; margin: 0 auto; padding: 36px clamp(20px, 4vw, 60px) 0; }
 .masthead, .tools, .archivePicker, .emailLink, .source, .editionNav, .editionNav a, .trackerBox a { display: flex; align-items: center; }
 .masthead { justify-content: space-between; gap: 12px 24px; border-top: 3px solid var(--briefing-green); border-bottom: 1px solid var(--briefing-line); padding: 15px 0 16px; }

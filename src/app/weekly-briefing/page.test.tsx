@@ -36,6 +36,19 @@ describe("native weekly briefing", () => {
     expect(container.querySelector("iframe")).toBeNull();
   });
 
+  it("opens the November 21–27 briefing in its original design from the latest page", async () => {
+    vi.mocked(listPublishedBriefingEditions).mockResolvedValue(["2026-11-28", "2026-11-21"]);
+    render(await WeeklyBriefingPage(props()));
+    expect(screen.getByRole("combobox", { name: "Published editions" })).toHaveValue("2026-11-28");
+    const frame = screen.getByTitle(/Infrastructure Sponsor M&A Activity.*November/);
+    const email = new DOMParser().parseFromString(frame.getAttribute("srcdoc")!, "text/html");
+    expect(email.querySelectorAll("[data-deal-id]")).toHaveLength(10);
+    expect(email.querySelectorAll("[data-activity-chart]")).toHaveLength(2);
+    expect(email.querySelector("[data-sector-takeaway], [data-region-takeaway]")).toBeNull();
+    expect(screen.getByRole("link", { name: "Older edition" })).toHaveAttribute("href", "/weekly-briefing?edition=2026-11-21");
+    expect(screen.getByRole("link", { name: "Browse all deals" })).toHaveAttribute("href", "/tracker");
+  });
+
   it("reads an explicit archive without a new cover and gates the filtered CTA on verified membership", async () => {
     vi.mocked(hasVerifiedBriefingMembership).mockResolvedValue(true);
     render(await WeeklyBriefingPage(props("2026-10-30")));
