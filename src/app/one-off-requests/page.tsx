@@ -9,6 +9,15 @@ export const metadata: Metadata = {
 
 const ONE_OFF_REQUESTS = [
   {
+    title: "Infrastructure continuation vehicle portfolio tombstones",
+    description:
+      "37 North American investments across four infrastructure managers, with 10 high-priority continuation vehicle candidates highlighted.",
+    href: "/one-off-requests/infrastructure-cv-portfolio-tombstones.pptx",
+    format: "PowerPoint",
+    date: "Dec 2026",
+    download: true,
+  },
+  {
     title: "Weekly Infrastructure M&A Briefing — November 21–27, 2026",
     description:
       "Infrastructure sponsor transactions for the week, with year-to-date deal counts by sector and region.",
