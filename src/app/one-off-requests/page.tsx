@@ -408,7 +408,7 @@ export default function OneOffRequestsPage() {
           },
           {
             label: "Latest",
-            value: "Nov 2026",
+            value: ONE_OFF_REQUESTS[0].date,
             detail: "Most recent request",
             color: "#B4A87D",
           },
