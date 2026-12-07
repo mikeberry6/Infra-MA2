@@ -65,7 +65,8 @@ export function parseIssueDocument(edition: string, html: string) {
       key: table.getAttribute("data-deal-id") || `legacy-${digest({ target: normalizeName(target), sourceUrl, metadata }).slice(0, 24)}`,
       position: cards.length + 1, title: value, target,
       sponsor: titleParts.slice(1).join(" / ") || party?.[1] || "",
-      metadata, description, sourceUrl, announcementDate, sector,
+      metadata, description, sourceUrl, announcementDate,
+      sector: clean(table.closest("[data-weekly-sector]")?.getAttribute("data-weekly-sector")) || sector,
       subsector: parts[1] ?? "", country: parts.slice(2).join(" / "),
       region: table.getAttribute("data-region"), transactionType: party?.[2] ?? "",
       scaleNote: table.getAttribute("data-scale-note"),
@@ -86,7 +87,9 @@ export function parseIssueDocument(edition: string, html: string) {
   const parsedEnd = range ? new Date(`${range[2] || range[1]} ${range[3]}, ${range[4]} 00:00:00 GMT`) : null;
   const end = parsedEnd && Number.isFinite(parsedEnd.getTime()) ? parsedEnd : new Date(`${edition}T00:00:00Z`);
   const start = new Date(end); start.setUTCDate(start.getUTCDate() - 6);
-  const issue = issueSchema.parse({ edition, coverageStart: start.toISOString().slice(0,10), coverageEnd: end.toISOString().slice(0,10),
+  const issue = issueSchema.parse({ edition,
+    coverageStart: document.documentElement.getAttribute("data-coverage-start") ?? start.toISOString().slice(0,10),
+    coverageEnd: document.documentElement.getAttribute("data-coverage-end") ?? end.toISOString().slice(0,10),
     archivePath: `/email-format/${edition}.html`, contentHash: textHash(html), cards });
   return { issue, document, sourceLinks, overviewCells };
 }
