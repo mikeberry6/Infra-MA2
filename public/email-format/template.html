@@ -6,9 +6,7 @@
     2. Replace {{DEAL_SUMMARY}}, {{DATE_RANGE_SHORT}} in preheader
        - List active sectors by current-week deal count, most to least active
     3. Replace {{PREVIOUS_EDITIONS}} in HTML comment
-    4. Replace {{EDITION_DATE_RANGE}} and the visible deal index beneath it.
-       Use the total deal count and each active sector/count in section order:
-       14 deals · Power & ET 5 · Digital 4 · Utilities 4 · Transportation 1
+    4. End the masthead with {{EDITION_DATE_RANGE}}. Omit the deal and sector summary.
     5. Replace {{KEY_THEME_1}} and {{KEY_THEME_2}} with exactly two succinct paragraphs
        - Paragraph 1: lead with the week's largest-scale transactions, prioritizing disclosed value
        - Paragraph 2: when U.S. transactions are present, focus on U.S. deployment with named transactions
@@ -37,9 +35,7 @@
        - Sort both charts by count in descending order
        - Recalculate widths after sorting: top row = 100%; others = round(count / topCount * 100)
        - Verify no lower-count row appears before a higher-count row
-       - Below the region heading, replace {{REGION_TAKEAWAY}} with one sentence using the
-         chart cutoff, leading and runner-up totals, and the deal-count gap. Identify ties
-         or a single region accurately. The manifest workflow calculates this row automatically.
+       - Start the rows directly below each chart title. Omit subtitles and commentary.
     9. Replace {{CURRENT_WEEK_PILL}} comment with active pill, add nav link for new week
    10. Use lowercase mm for millions and bn for billions throughout visible copy and human-readable
        data-scale-note annotations (for example, US$800mm, US$16bn, 1mm households, 3.5mm tonnes)
@@ -62,7 +58,7 @@
   </style>
   <![endif]-->
 </head>
-<body data-weekly-region-takeaway="true" style="margin: 0; padding: 0; background-color: #FFFFFF; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
+<body style="margin: 0; padding: 0; background-color: #FFFFFF; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
 
   <!-- Preheader text (hidden) -->
   <div style="display: none; font-size: 0; line-height: 0; max-height: 0; overflow: hidden; mso-hide: all;">
@@ -118,10 +114,7 @@
                 </tr>
                 <!-- Edition -->
                 <tr>
-                  <td style="padding-top: 6px; font-family: Arial, Helvetica, sans-serif; font-size: 9px; font-weight: 400; color: #AAAAAA; letter-spacing: 1.5px; text-transform: uppercase;">Weekly Briefing <span style="color: #B4A87D;">&#8226;</span> {{EDITION_DATE_RANGE}}</td>
-                </tr>
-                <tr>
-                  <td data-weekly-deal-index="true" style="padding: 6px 0 18px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #52525B;">{{TOTAL_DEAL_LABEL}} &middot; {{ACTIVE_SECTOR_COUNTS}}</td>
+                  <td style="padding-top: 6px; padding-bottom: 18px; font-family: Arial, Helvetica, sans-serif; font-size: 9px; font-weight: 400; color: #AAAAAA; letter-spacing: 1.5px; text-transform: uppercase;">Weekly Briefing <span style="color: #B4A87D;">&#8226;</span> {{EDITION_DATE_RANGE}}</td>
                 </tr>
               </table>
 
@@ -330,9 +323,6 @@
                   <td colspan="3" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #442142; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; padding-bottom: 10px; border-bottom: 1px solid #E5E7EB;">
                     Deal Count By Region (YTD)
                   </td>
-                </tr>
-                <tr>
-                  <td colspan="3" data-region-takeaway="true" style="padding: 8px 0 4px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 18px; color: #3F3F46;">{{REGION_TAKEAWAY}}</td>
                 </tr>
 
                 <!-- Europe: 68 -->

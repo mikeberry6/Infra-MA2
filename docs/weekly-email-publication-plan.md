@@ -108,7 +108,7 @@ Order active sectors by current-week deal count, highest to lowest. Resolve ties
 
 Omit zero-deal sectors. The preheader and previous-editions summary must list sectors in the same order.
 
-Below the edition date, print one text line with the issue total followed by every active sector and its count in that same order. For example, `14 deals · Power & ET 5 · Digital 4 · Utilities 4 · Transportation 1`. Rebuild the line from the final ordered cards after any curation change.
+End the masthead with the edition date. Keep deal totals and sector breakdowns out of the visible header, including in the Outlook layouts.
 
 ### Deal order within a sector
 
@@ -178,7 +178,7 @@ The visible placeholder is a standing user-directed layout preference for future
 - Set the leading bar to `100%`.
 - Set every other width to `round(count / leadingCount × 100)`.
 - Confirm no lower-count row appears above a higher-count row.
-- Immediately below the region chart heading, write one sentence from the final YTD rows and their cutoff date. Name the leader and runner-up, both counts and the difference. Name joint leaders when totals tie and report the single region's count when only one is present. The activity manifest renderer fills this row for editions based on the current template.
+- Start each chart with its title followed by the data rows. Omit subtitles and comparisons. Keep the data labels and legend.
 
 ## Validation gate
 
@@ -196,13 +196,13 @@ npm test -- scripts/validate-weekly-email.test.ts
 
 Before publication, also confirm:
 
-- [ ] card count, masthead deal index, section totals, and `Source` count agree;
+- [ ] the masthead ends at the edition date and the card count, section totals and `Source` count agree.
 - [ ] each overview emphasizes one complete, sourced fact, including every material qualifier;
 - [ ] every retained transaction passes infrastructure, timing, equity, and source gates;
 - [ ] rejected, removed, and false-positive names are absent;
 - [ ] sector sections and preheader summaries use the correct weekly order;
 - [ ] deals are ranked by economic or physical scale;
-- [ ] YTD rows are sorted, widths are recalculated, and the regional takeaway agrees with the rankings, counts and cutoff;
+- [ ] YTD titles lead directly into sorted chart rows with recalculated widths.
 - [ ] theme copy follows the bolding and abbreviation rules;
 - [ ] sponsor names use the canonical concise forms;
 - [ ] all email tables and tags are balanced;

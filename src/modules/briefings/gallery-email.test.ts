@@ -44,13 +44,10 @@ describe.each(["2026-11-21", "2026-07-31", "2026-05-09"])("email layouts for %s"
       expect(facts[0].textContent?.trim()).toBeTruthy();
       expect(issue.cards[index].description).toContain(facts[0].textContent);
     }
-    const sectorIndex = root.querySelector("[data-sector-index]")!;
-    expect(sectorIndex.previousElementSibling?.textContent).toContain("Weekly briefing");
-    const takeaway = root.querySelector("[data-region-takeaway]")!;
-    expect(takeaway.nextElementSibling?.getAttribute("data-activity-chart")).toBe("region");
-    if (date === "2026-11-21") {
-      expect(clean(sectorIndex.textContent)).toBe("14 deals · Power & ET 5 · Digital 4 · Utilities 4 · Transportation 1");
-      expect(takeaway.textContent).toBe("North America led Europe by two deals through November 20, 231 to 229.");
+    expect(root.querySelector("[data-sector-index], [data-weekly-deal-index], [data-sector-takeaway], [data-region-takeaway]")).toBeNull();
+    expect(root.querySelector("h1")?.nextElementSibling?.textContent).toContain("Weekly briefing");
+    for (const chart of Array.from(root.querySelectorAll("[data-activity-chart]"))) {
+      expect(chart.previousElementSibling?.tagName).toBe("H2");
     }
     for (const theme of issue.themes) expect(clean(root.textContent)).toContain(clean(theme.map((r) => r.text).join("")));
     for (const kind of ["sector", "region"] as const) {

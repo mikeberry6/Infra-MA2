@@ -30,6 +30,7 @@ describe("native weekly briefing", () => {
     expect(screen.getByRole("heading", { name: "AWS Data Center Campuses | Blackstone" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Source for AWS Data Center Campuses | Blackstone" })).toHaveAttribute("href", expect.stringMatching(/^https:/));
     expect(screen.getAllByRole("table")).toHaveLength(2);
+    expect(screen.queryByText(/Deal counts through/i)).toBeNull();
     expect(screen.getByRole("link", { name: "View email version" })).toHaveAttribute("href", "/email-format/latest");
     expect(screen.getByRole("link", { name: "Older edition" })).toHaveAttribute("href", "/weekly-briefing?edition=2026-10-30");
     expect(screen.getByRole("combobox", { name: "Published editions" })).toHaveValue("2026-11-21");
