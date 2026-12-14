@@ -209,7 +209,7 @@ export default async function WeeklyBriefingPage({ searchParams }: PageProps) {
         </div>
 
         {hasCharts && <section id="ytd-activity" className={styles.activity}>
-          <div className={styles.activityHeading}><h2>Year-to-date activity</h2><p>Deal counts through {fullDate.format(dateOf(coverageEnd))}</p></div>
+          <h2 className={styles.activityHeading}>Year-to-date activity</h2>
           <div className={styles.charts}><ActivityChart heading="Sector" rows={issue.charts.sector} /><ActivityChart heading="Region" rows={issue.charts.region} /></div>
         </section>}
         </>}

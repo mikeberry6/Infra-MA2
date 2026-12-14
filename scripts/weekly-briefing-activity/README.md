@@ -187,11 +187,7 @@ of all non-chart email content first, keeps total bar magnitude relative to the
 leading row, and uses Outlook-compatible nested presentation tables for the
 purple direct and gold portfolio segments.
 
-New weekly templates include `data-weekly-region-takeaway="true"` on the
-email body. For these editions the renderer writes a short comparison above
-the region bars from the same regional counts and manifest cutoff date. The
-attribute sits outside the replaced chart block so rendering is repeatable and
-historical approvals reproduce their original chart bytes.
+New editions place the data rows directly beneath each chart title and end the masthead at the edition date. Keep the legacy `data-weekly-region-takeaway` attribute out of new emails. It exists only to reproduce archived chart markup.
 
 Rendering and route advancement are intentionally separate. This leaves room
 for the required Outlook desktop copy/paste and send-to-self check after the
