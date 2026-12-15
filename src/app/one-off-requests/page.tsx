@@ -9,6 +9,14 @@ export const metadata: Metadata = {
 
 const ONE_OFF_REQUESTS = [
   {
+    title: "2026 North American infrastructure deal book — buyer fund review",
+    description:
+      "A review of 90 transactions across nine sectors, with buyer fund classifications, closing status and links to supporting disclosures.",
+    href: "/one-off-requests/NA_Infrastructure_2026_Fund_Review.pdf",
+    format: "PDF",
+    date: "Dec 2026",
+  },
+  {
     title: "2027 waste & environmental services conferences",
     description:
       "Eight industry conferences and eight investment banking conferences ranked by relevance, with months, organizers and a short description of each.",
