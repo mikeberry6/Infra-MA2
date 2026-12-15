@@ -9,6 +9,14 @@ export const metadata: Metadata = {
 
 const ONE_OFF_REQUESTS = [
   {
+    title: "2027 waste & environmental services conferences",
+    description:
+      "Eight industry conferences and eight investment banking conferences ranked by relevance, with months, organizers and a short description of each.",
+    href: "/one-off-requests/2027-waste-environmental-services-conferences.html",
+    format: "Outlook HTML",
+    date: "Dec 2026",
+  },
+  {
     title: "Infrastructure continuation vehicle portfolio tombstones",
     description:
       "37 North American investments across four infrastructure managers, with 10 high-priority continuation vehicle candidates highlighted.",
