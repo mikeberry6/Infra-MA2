@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>2027 Waste &amp; Environmental Services Conferences</title>
+    <style>
+      @media (max-width: 540px) {
+        #copy-status { display: block !important; margin-left: 0 !important; }
+        #outlook-email li { margin-bottom: 12px !important; }
+      }
+      @media print {
+        main > a, main > div:first-of-type { display: none; }
+        li, h2 { break-inside: avoid; }
+        h2 { break-after: avoid; }
+      }
+    </style>
+  </head>
+  <body style="margin:0;background:#FFFFFF;color:#222222;font-family:Arial,Helvetica,sans-serif;">
+    <main style="max-width:840px;margin:0 auto;padding:24px 20px 40px;">
+      <a href="/one-off-requests" style="font-size:14px;color:#442142;">One-Off Requests</a>
+      <h1 style="margin:24px 0 8px;font-size:24px;line-height:30px;color:#442142;">2027 waste &amp; environmental services conferences</h1>
+      <p style="margin:0 0 20px;font-size:14px;line-height:18px;color:#666666;">Ranked by relevance within each section. Updated December 2026.</p>
+      <div style="margin-bottom:24px;">
+        <button id="copy-outlook-button" type="button" style="padding:11px 16px;border:1px solid #442142;border-radius:3px;background:#442142;color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;cursor:pointer;">Copy for Outlook</button>
+        <span id="copy-status" role="status" aria-live="polite" style="display:inline-block;margin:8px 0 0 8px;font-size:14px;line-height:18px;color:#666666;">Copies only the list below.</span>
+      </div>
+      <div id="outlook-email" style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:23px;color:#222222;">
+        <h2 style="font-size:16px;line-height:23px;margin:0 0 10px;color:#442142;">Waste &amp; Environmental Services — 2027</h2>
+        <ul style="padding:0;margin:0 0 24px 20px;">
+          <li style="margin:0 0 7px;">Nov* | <strong>Corporate Growth Conference (Waste Today)</strong> | Waste M&amp;A and financing</li>
+          <li style="margin:0 0 7px;">May | <strong>Investor Summit (Waste360 / Stifel)</strong> | Waste operators and investors</li>
+          <li style="margin:0 0 7px;">Mar–Apr | <strong>Environmental Industry Summit (EBI)</strong> | Environmental services M&amp;A</li>
+          <li style="margin:0 0 7px;">May | <strong>WasteExpo (Informa)</strong> | Waste operations and equipment</li>
+          <li style="margin:0 0 7px;">Dec | <strong>RNG Conference (RNG Coalition)</strong> | RNG developers and investors</li>
+          <li style="margin:0 0 7px;">Apr | <strong>ReMA Convention (ReMA)</strong> | Recycling and resource recovery</li>
+          <li style="margin:0 0 7px;">Sep | <strong>RCon (SWANA)</strong> | Solid waste management</li>
+          <li style="margin:0 0 7px;">May | <strong>BIOGAS AMERICAS (American Biogas Council)</strong> | Biogas and organics</li>
+        </ul>
+        <h2 style="font-size:16px;line-height:23px;margin:0 0 10px;color:#442142;">Investment Banking Conferences — 2027</h2>
+        <ul style="padding:0;margin:0 0 24px 20px;">
+          <li style="margin:0 0 7px;">May | <strong>ONE Global Conference (Houlihan Lokey)</strong> | Environmental services and private equity</li>
+          <li style="margin:0 0 7px;">TBD | <strong>Americas Core+ Summit (Macquarie)</strong> | Infrastructure sponsors and private companies</li>
+          <li style="margin:0 0 7px;">Feb | <strong>Private Company Technology &amp; Services (Baird)</strong> | Private environmental services businesses</li>
+          <li style="margin:0 0 7px;">Nov | <strong>Global Industrial Conference (Baird)</strong> | Public and private industrial companies</li>
+          <li style="margin:0 0 7px;">TBD | <strong>Cross Sector Insight (Stifel)</strong> | Public waste operators</li>
+          <li style="margin:0 0 7px;">Jun* | <strong>Growth Stock Conference (William Blair)</strong> | Public waste companies</li>
+          <li style="margin:0 0 7px;">Sep | <strong>Global Industrials Conference (Jefferies)</strong> | Industrial and environmental services</li>
+          <li style="margin:0 0 7px;">Mar | <strong>Industrial Conference (Evercore ISI)</strong> | Diversified industrial companies</li>
+        </ul>
+        <p style="font-size:14px;line-height:20px;color:#555555;margin:0;"><em>Ranked by relevance. An asterisk (*) indicates an estimated month.</em></p>
+      </div>
+    </main>
+    <script type="text/javascript">
+      (function () {
+        "use strict";
+
+        function copyWithCommand(html, text) {
+          var helper = document.createElement("textarea");
+          var handled = false;
+
+          function handleCopy(event) {
+            if (!event.clipboardData) return;
+            event.preventDefault();
+            event.clipboardData.setData("text/html", html);
+            event.clipboardData.setData("text/plain", text);
+            handled = true;
+          }
+
+          helper.value = text;
+          helper.setAttribute("aria-hidden", "true");
+          helper.style.position = "fixed";
+          helper.style.left = "-9999px";
+          document.body.appendChild(helper);
+          helper.focus();
+          helper.select();
+          document.addEventListener("copy", handleCopy);
+
+          var succeeded = false;
+          try {
+            succeeded = document.execCommand("copy");
+          } catch (error) {
+            succeeded = false;
+          } finally {
+            document.removeEventListener("copy", handleCopy);
+            document.body.removeChild(helper);
+          }
+
+          return succeeded && handled;
+        }
+
+        async function copyForOutlook() {
+          var email = document.getElementById("outlook-email");
+          var button = document.getElementById("copy-outlook-button");
+          var status = document.getElementById("copy-status");
+          var html = email.outerHTML;
+          var text = Array.prototype.map.call(email.querySelectorAll("h2, li, p"), function (row) {
+            var prefix = row.tagName === "LI" ? "• " : (row.previousElementSibling ? "\n" : "");
+            return prefix + row.textContent.trim();
+          }).join("\n");
+          var copied = copyWithCommand(html, text);
+
+          if (!copied && navigator.clipboard && window.ClipboardItem) {
+            try {
+              await navigator.clipboard.write([
+                new ClipboardItem({
+                  "text/html": new Blob([html], { type: "text/html" }),
+                  "text/plain": new Blob([text], { type: "text/plain" })
+                })
+              ]);
+              copied = true;
+            } catch (error) {
+              copied = false;
+            }
+          }
+
+          if (copied) {
+            button.textContent = "Copied";
+            status.textContent = "Paste directly into Outlook.";
+            window.setTimeout(function () {
+              button.textContent = "Copy for Outlook";
+              status.textContent = "Copies only the list below.";
+            }, 5000);
+          } else {
+            status.textContent = "Select the list below, copy, and paste into Outlook.";
+          }
+
+          button.focus();
+        }
+
+        var copyButton = document.getElementById("copy-outlook-button");
+        copyButton.addEventListener("click", copyForOutlook);
+        copyButton.setAttribute("data-copy-ready", "true");
+      })();
+    </script>
+  </body>
+</html>
