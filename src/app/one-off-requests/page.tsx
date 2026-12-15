@@ -9,10 +9,10 @@ export const metadata: Metadata = {
 
 const ONE_OFF_REQUESTS = [
   {
-    title: "2026 North American infrastructure deal book — buyer fund review",
+    title: "2026 North American infrastructure deal book",
     description:
-      "A review of 90 transactions across nine sectors, with buyer fund classifications, closing status and links to supporting disclosures.",
-    href: "/one-off-requests/NA_Infrastructure_2026_Fund_Review.pdf",
+      "90 deals through December 11, 2026, grouped by sector and subsector. Each entry lists the target, acquirer, disclosure date and business description.",
+    href: "/one-off-requests/NA_Infrastructure_2026_Deal_Book.pdf",
     format: "PDF",
     date: "Dec 2026",
   },
