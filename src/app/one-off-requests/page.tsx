@@ -9,6 +9,14 @@ export const metadata: Metadata = {
 
 const ONE_OFF_REQUESTS = [
   {
+    title: "2026 global infrastructure deal book",
+    description:
+      "597 direct fund investments and 129 institutional deals disclosed through December 17, 2026, grouped by sector and subsector. Each entry includes the buyer and location.",
+    href: "/one-off-requests/Global-Direct-Infrastructure-2026.pdf",
+    format: "PDF",
+    date: "Dec 2026",
+  },
+  {
     title: "2026 North American infrastructure deal book",
     description:
       "90 deals through December 11, 2026, grouped by sector and subsector. Each entry lists the target, acquirer, disclosure date and business description.",
