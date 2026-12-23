@@ -1,3 +1,4 @@
+import { reportedStructure } from "@/lib/deal-structure";
 import { prisma } from "@/lib/prisma";
 import { unstable_cache } from "next/cache";
 import { CACHE_REVALIDATE_SECONDS, CACHE_TAGS } from "@/lib/cache-tags";
@@ -25,6 +26,7 @@ function toDealListView(
   deal: Prisma.DealGetPayload<{ select: typeof DEAL_LIST_SELECT }>,
   briefings: BriefingReference[],
   legacyIdAliases: string[],
+  highlights?: string[],
 ): DealListView {
   const participants = deal.participants
     .filter((participant) => participant.role === "BUYER" || participant.role === "SELLER")
@@ -50,6 +52,7 @@ function toDealListView(
     sector: DEAL_SECTOR_DISPLAY[deal.sector],
     subsector: deal.subsector,
     region: DEAL_REGION_DISPLAY[deal.region],
+    ...(!deal.categories.length && { transactionStructure: reportedStructure(highlights) }),
     category: deal.categories.map((c) => DEAL_CATEGORY_DISPLAY[c]),
     date: deal.date.toISOString(),
     sourceName: firstCitation?.source.label || "",
@@ -70,7 +73,7 @@ function toDealView(
   };
 
   return {
-    ...toDealListView(deal, briefings, legacyIdAliases),
+    ...toDealListView(deal, briefings, legacyIdAliases, deal.keyHighlights),
     description: deal.description,
     targetDescription: deal.targetDescription,
     enterpriseValue: deal.enterpriseValue,
@@ -94,9 +97,10 @@ const DEAL_INCLUDE = {
   },
   citations: {
     include: { source: { select: { label: true, url: true } } },
+    orderBy: [{ isPrimary: "desc" as const }, { id: "asc" as const }],
     take: 1,
   },
-} as const;
+} satisfies Prisma.DealInclude;
 
 const DEAL_LIST_SELECT = {
   id: true,
@@ -128,13 +132,20 @@ export const getDealList = unstable_cache(
       select: DEAL_LIST_SELECT,
       orderBy: [{ date: "desc" }, { legacyId: "asc" }],
     });
-    const [references, aliases] = await Promise.all([
+    const uncategorized = deals.filter(d => !d.categories.length).map(d => d.id);
+    const [references, aliases, notes] = await Promise.all([
       getBriefingReferences(deals.map(({ id }) => id)),
       getMergedDealAliases(),
+      uncategorized.length ? prisma.deal.findMany({
+        where: { id: { in: uncategorized }, status: "PUBLISHED" },
+        select: { id: true, keyHighlights: true },
+      }) : [],
     ]);
-    return deals.map((deal) => toDealListView(deal, references.get(deal.id) ?? [], aliases.get(deal.legacyId) ?? []));
+    const highlights = new Map(notes.map(d => [d.id, d.keyHighlights]));
+    return deals.map((deal) => toDealListView(deal, references.get(deal.id) ?? [],
+      aliases.get(deal.legacyId) ?? [], highlights.get(deal.id)));
   },
-  ["deals:list:v1"],
+  ["deals:list:v2"],
   { tags: [CACHE_TAGS.deals, CACHE_TAGS.funds], revalidate: CACHE_REVALIDATE_SECONDS },
 );
 
@@ -151,7 +162,7 @@ async function getAllDealsRaw(): Promise<DealView[]> {
 
 const getAllDealsCached = unstable_cache(
   getAllDealsRaw,
-  ["deals:all:participants-v2"],
+  ["deals:all:participants-v3"],
   { tags: [CACHE_TAGS.deals, CACHE_TAGS.funds], revalidate: CACHE_REVALIDATE_SECONDS },
 );
 
@@ -173,7 +184,7 @@ async function getDealByIdRaw(legacyId: string): Promise<DealView | null> {
 
 export const getDealById = unstable_cache(
   getDealByIdRaw,
-  ["deals:detail:v1"],
+  ["deals:detail:v2"],
   { tags: [CACHE_TAGS.deals, CACHE_TAGS.funds], revalidate: CACHE_REVALIDATE_SECONDS },
 );
 

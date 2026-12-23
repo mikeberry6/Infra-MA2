@@ -21,6 +21,7 @@ export interface DealParticipantView {
 }
 
 export interface DealListView {
+  transactionStructure?: string;
   participants?: DealParticipantView[];
   briefings?: BriefingReference[];
   legacyIdAliases?: string[];

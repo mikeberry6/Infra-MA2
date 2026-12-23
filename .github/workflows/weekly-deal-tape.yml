@@ -1,0 +1,126 @@
+name: Weekly Deal Tape
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/email-format/*.html'
+      - 'public/email-format/approved-editions.json'
+      - 'audits/briefing-deals/archive.json'
+      - 'audits/briefing-deals/owner-approval-*.json'
+      - 'audits/briefing-deals/weekly/*.json'
+      - 'audits/weekly-briefing-activity/**'
+      - '.github/workflows/weekly-deal-tape.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+# Serialize with the legacy, operator-driven import. Each run reconciles the
+# whole published archive, so a later run also picks up skipped editions.
+concurrency:
+  group: briefing-deal-import
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      pending: ${{ steps.plan.outputs.pending }}
+      hash: ${{ steps.plan.outputs.hash }}
+      editions: ${{ steps.plan.outputs.editions }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Compare published cards with production (read only)
+        id: plan
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          EXPECTED_DATABASE_HOST: ${{ vars.PRODUCTION_DATABASE_HOST }}
+          EXPECTED_DATABASE_NAME: ${{ vars.PRODUCTION_DATABASE_NAME }}
+          FORBIDDEN_DATABASE_HOST: ${{ vars.MIGRATION_DATABASE_HOST }}
+          FORBIDDEN_DATABASE_HOST_2: ${{ vars.DASHBOARD_MIGRATION_DATABASE_HOST }}
+        run: |
+          node --experimental-strip-types scripts/assert-database-target.ts
+          npm run briefings:plan -- --target production
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-deal-review-${{ github.run_attempt }}
+          path: tmp/briefing-deals/weekly/review.*
+          if-no-files-found: error
+  sync:
+    name: Apply the approved weekly selections to production
+    needs: review
+    if: github.ref == 'refs/heads/main' && needs.review.outputs.pending == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Confirm production approval and current publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          reviewer=$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" \
+            --jq '[.[] | select(.state == "approved" and any(.environments[]; (.name | ascii_downcase) == "production")) | .user.login] | first // empty')
+          [[ "$reviewer" =~ ^[a-zA-Z0-9_-]+$ ]] || { echo "::error::Production approval missing"; exit 1; }
+          echo "WEEKLY_REVIEWER=$reviewer" >> "$GITHUB_ENV"
+          git fetch origin main --no-tags
+          git diff --exit-code --quiet "$GITHUB_SHA" origin/main -- \
+            public/email-format audits/briefing-deals audits/weekly-briefing-activity \
+            scripts/briefing-deals src/modules/briefings src/modules/imports \
+            src/app/weekly-briefing/approved-editions.ts .github/workflows/weekly-deal-tape.yml \
+            || { echo "::error::Publication changed. Review the latest run on main."; exit 1; }
+      - name: Apply only the exact comparison and verify every published link
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          EXPECTED_DATABASE_HOST: ${{ vars.PRODUCTION_DATABASE_HOST }}
+          EXPECTED_DATABASE_NAME: ${{ vars.PRODUCTION_DATABASE_NAME }}
+          FORBIDDEN_DATABASE_HOST: ${{ vars.MIGRATION_DATABASE_HOST }}
+          FORBIDDEN_DATABASE_HOST_2: ${{ vars.DASHBOARD_MIGRATION_DATABASE_HOST }}
+          FUND_REFRESH_REVALIDATE_TOKEN: ${{ secrets.FUND_REFRESH_REVALIDATE_TOKEN }}
+          REVIEW_HASH: ${{ needs.review.outputs.hash }}
+        run: |
+          node --experimental-strip-types scripts/assert-database-target.ts
+          npm run briefings:sync -- --target production --confirmation APPLY-REVIEWED-BRIEFINGS --expected-hash "$REVIEW_HASH"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weekly-deal-receipt-${{ github.run_attempt }}
+          path: tmp/briefing-deals/weekly/receipt.json
+          if-no-files-found: ignore
+  verify:
+    name: Check published email links in the browser
+    needs: [review, sync]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - env:
+          EDITIONS: ${{ needs.review.outputs.editions }}
+        run: npm run briefings:verify -- --origin https://infra-ma-2.vercel.app --editions "$EDITIONS"

@@ -1,3 +1,4 @@
+import { dealTypeLabels } from "@/lib/deal-structure";
 import Link from "next/link";
 import { ProfileLink, ProfileSource, RecordProfile } from "@/components/profiles/RecordProfile";
 import { researchMetadata } from "@/lib/public-metadata";
@@ -69,7 +70,7 @@ async function getColumn(type: ComparisonType, id: string): Promise<RecordColumn
     facts: {
       Date: deal.date.slice(0, 10), Buyer: deal.buyer, Seller: deal.seller,
       Status: deal.status, Subsector: deal.subsector, Country: deal.country,
-      "Deal type": deal.category.join(", "), "Enterprise value": deal.enterpriseValue,
+      "Deal type": dealTypeLabels(deal).join(", "), "Enterprise value": deal.enterpriseValue,
       "Equity value": deal.equityValue, "Asset scale": deal.assetScale,
     },
   };

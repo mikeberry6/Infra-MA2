@@ -22,6 +22,7 @@ async function main() {
   const issues = loadIssues(process.cwd(), option("edition"));
   if (!issues.length) throw new Error("No published issues found");
   if (command === "inventory") {
+    if (option("edition") && resolve(output) === resolve("audits/briefing-deals/archive.json")) throw new Error("The publication inventory must contain the entire archive. Use --output for a single edition.");
     save(output, { issues, issueCount: issues.length, cardCount: issues.reduce((n, i) => n + i.cards.length, 0) });
     console.log(`Inventory written: ${output}`); return;
   }
@@ -34,7 +35,7 @@ async function main() {
   }
   if (!["preview", "apply"].includes(command)) throw new Error("Usage: cli.ts inventory|preview|apply [--edition DATE] [--env FILE] [--output FILE] [--manifest FILE --expected-hash SHA256 --target local|production]");
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required for a real database snapshot");
-  neonConfig.fetchFunction = (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(30000) });
+  neonConfig.fetchFunction = (input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, signal: AbortSignal.timeout(30000) });
   const target = new URL(process.env.DATABASE_URL);
   const client = new PrismaClient({ adapter: (command === "preview" && option("transport") === "http" ? new PrismaNeonHttp(process.env.DATABASE_URL, { arrayMode: false, fullResults: true }) : new PrismaPg({ connectionString: process.env.DATABASE_URL })) });
   try {
@@ -50,8 +51,11 @@ async function main() {
             removedCardKeys: previous.filter(p => !i.cards.some(c => c.key === p.cardKey)).map(p => p.cardKey),
           };
         }),
-        rows: issues.flatMap(i => i.cards.map(c => ({ edition: i.edition, ...c, candidates: candidateIds(c, state.records), candidateRecords: state.records.filter(d => candidateIds(c, state.records).includes(d.legacyId)),
-          reviewNeeded: [!c.announcementDate && "Verify announcement date", !c.sourceUrl && "Recover source URL", "Confirm parties, classification and status", "Approve canonical match or complete CREATE data"].filter(Boolean) }))),
+        rows: issues.flatMap(i => i.cards.map(c => {
+          const candidates = candidateIds(c, state.records);
+          return { edition: i.edition, ...c, candidates, candidateRecords: state.records.filter(d => candidates.includes(d.legacyId)),
+            reviewNeeded: [!c.announcementDate && "Verify announcement date", !c.sourceUrl && "Recover source URL", "Confirm parties, classification and status", "Approve canonical match or complete CREATE data"].filter(Boolean) };
+        })),
       };
       save(output.replace(/\.json$/, "") + "-report.json", report);
       writeFileSync(output.replace(/\.json$/, "") + "-report.html", renderReviewReport(report, proposal));

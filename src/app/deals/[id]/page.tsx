@@ -1,3 +1,4 @@
+import { dealTypeLabels } from "@/lib/deal-structure";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ProfileFacts, ProfileLink, ProfileSection, ProfileSource, RecordProfile } from "@/components/profiles/RecordProfile";
 import { researchMetadata } from "@/lib/public-metadata";
@@ -38,7 +39,7 @@ export default async function DealProfile({ params }: Props) {
         ["Seller", <Participants key="seller" deal={deal} role="SELLER" />],
         ["Announcement date", deal.date.slice(0, 10)], ["Status", deal.status],
         ["Sector", [deal.sector, deal.subsector].filter(Boolean).join(" · ")],
-        ["Location", deal.country || deal.region], ["Deal type", deal.category.join(" · ")],
+        ["Location", deal.country || deal.region], ["Deal type", dealTypeLabels(deal).join(" · ")],
         ["Enterprise value", deal.enterpriseValue], ["Equity value", deal.equityValue], ["Asset scale", deal.assetScale],
       ]} />
       {deal.sourceUrl && <ProfileSection title="Evidence"><ProfileSource href={deal.sourceUrl}>{deal.sourceName}</ProfileSource></ProfileSection>}

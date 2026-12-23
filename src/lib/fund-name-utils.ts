@@ -11,6 +11,8 @@
 
 /** Maps a variant fund/buyer name to its canonical name for ranking dedup. */
 export const FUND_NAME_ALIASES: Record<string, string> = {
+  "HarbourVest": "HarbourVest Partners",
+  "Asterion": "Asterion Industrial Partners",
   "Ontario Teachers": "Ontario Teachers' Pension Plan",
   "Ontario Teachers Pension Plan": "Ontario Teachers' Pension Plan",
   "Macquarie AM": "Macquarie Asset Management",
