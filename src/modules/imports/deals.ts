@@ -5,7 +5,9 @@ import type {
   DealStatusEnum,
   Prisma,
 } from "@/generated/prisma/client";
+import { STRUCTURE_PREFIX } from "@/lib/deal-structure";
 import { parseDateInput } from "@/lib/format";
+import { z } from "zod";
 import { dealSchema } from "@/modules/admin/schemas";
 import {
   DEAL_CATEGORY_MAP,
@@ -118,6 +120,18 @@ function rowNumber(row: Record<string, unknown>, index: number): number {
 export function prepareDealRows(
   rows: Record<string, unknown>[],
 ): PreparedRows<PreparedDealImport> {
+  return prepareRows(rows, false);
+}
+
+// A reviewed email can describe a structure absent from the tracker enum (e.g.
+// tax equity). Keep the exact label in the published record without inventing
+// a stake. Ordinary admin imports still require a supported category.
+const exactStructureSchema = dealSchema.extend({ category: z.tuple([]) });
+export function prepareBriefingDealRows(rows: Record<string, unknown>[]) {
+  return prepareRows(rows, true);
+}
+
+function prepareRows(rows: Record<string, unknown>[], briefing: boolean): PreparedRows<PreparedDealImport> {
   const candidates: Array<
     | { prepared: PreparedDealImport; identity: string }
     | { error: ImportReportRow }
@@ -145,7 +159,10 @@ export function prepareDealRows(
       return;
     }
 
-    const parsed = dealSchema.safeParse({
+    const exactStructure = briefing && Array.isArray(raw.category) && raw.category.length === 0
+      && typeof raw.exactStructure === "string" && !!raw.exactStructure.trim()
+      && Array.isArray(raw.keyHighlights) && raw.keyHighlights.includes(`${STRUCTURE_PREFIX}${raw.exactStructure}`);
+    const parsed = (exactStructure ? exactStructureSchema : dealSchema).safeParse({
       title: cleanString(raw.title),
       target: cleanString(raw.target),
       buyer: buyers.join(" / ") || cleanString(raw.buyer),
@@ -197,7 +214,7 @@ export function prepareDealRows(
       .map((category) => DEAL_CATEGORY_MAP[category])
       .filter(Boolean) as DealCategory[];
 
-    if (!date || !sector || !region || !dealStatus || categories.length === 0) {
+    if (!date || !sector || !region || !dealStatus || (!exactStructure && categories.length === 0)) {
       candidates.push({
         error: {
           row,

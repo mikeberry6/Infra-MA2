@@ -10,7 +10,9 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { digest, loadIssues } from "./archive";
 import { buildProposal, type Proposal } from "./domain";
-import { snapshot, applyProposal } from "./store";
+import { snapshot, applyProposal, checkPublicCounterparties, previousWeeklyReceipt } from "./store";
+import { readPublishedSelections } from "./weekly";
+import { planWeeklySync, reviewedWeeklyProposal } from "./plan";
 
 let db: PGlite; let server: PGLiteSocketServer; let client: PrismaClient;
 const issue = { ...loadIssues(process.cwd(), "2026-10-30")[0], cards: [loadIssues(process.cwd(), "2026-10-30")[0].cards[0]] };
@@ -95,6 +97,7 @@ describe("reviewed transactional import on isolated Postgres", () => {
   });
   it("keeps buyer/seller roles and closed status while normalizing fund aliases", async () => {
     const state = await snapshot(client);
+    await client.organization.create({ data: { name: "CVC DIF", status: "PUBLISHED", types: ["FUND_MANAGER"] } });
     const thirdIssue = { ...issue, edition: "2026-11-13" };
     const input = buildProposal([thirdIssue], state.records, state.hash);
     const fixture = await proposal("SYNTHETIC-CLOSED");
@@ -147,4 +150,80 @@ describe("reviewed transactional import on isolated Postgres", () => {
     const input = await proposal("SYNTHETIC-4");
     await expect(applyProposal(client, input, "wrong")).rejects.toThrow("hash");
   });
+  it("creates a first appearance and a differently sourced recap atomically, preserving the primary citation", async () => {
+    const first = await proposal("NEW-AND-REPEATED");
+    const recap = { ...first.issues[0], edition: "2026-12-11" };
+    const original = first.decisions[0];
+    original.data = { ...original.data, publicParticipantNames: true, buyer: "New public counterparty" };
+    const duplicate = { ...original, edition: recap.edition, action: "MATCH" as const,
+      verificationSourceUrl: "https://example.test/recap", data: { addCitation: true, sourceName: "Second disclosure" } };
+    const combined = { ...first, issues: [recap, ...first.issues], decisions: [duplicate, original] };
+    const stale = structuredClone(combined);
+    stale.decisions[0].verifiedAnnouncementDate = "2026-10-28";
+    await expect(applyProposal(client, stale, digest(stale))).rejects.toThrow("conflicts with verified evidence");
+    await applyProposal(client, combined, digest(combined));
+    const saved = await client.deal.findUniqueOrThrow({ where: { legacyId: original.canonicalId },
+      include: { briefingAppearances: true, citations: { include: { source: true } }, participants: { include: { organization: true } } } });
+    expect(saved.briefingAppearances).toHaveLength(2);
+    expect(saved.citations).toHaveLength(2);
+    expect(saved.citations.filter(c => c.isPrimary).map(c => c.source.url)).toEqual([original.verificationSourceUrl]);
+    expect(saved.participants[0].organization).toMatchObject({ status: "PUBLISHED", types: ["OTHER"] });
+  });
+
+  it("will not publish an existing draft organization and rolls back other counterparty changes", async () => {
+    await client.organization.create({ data: { name: "Restricted name", status: "DRAFT", types: ["OTHER"] } });
+    const decision = await proposal("DO-NOT-PUBLISH");
+    decision.decisions[0].data = { ...decision.decisions[0].data, buyer: "Restricted name / Safe name", publicParticipantNames: true };
+    await expect(checkPublicCounterparties(client, decision)).rejects.toThrow(decision.decisions[0].cardKey);
+    await expect(applyProposal(client, decision, digest(decision))).rejects.toThrow("unpublished organization");
+    expect(await client.organization.count({ where: { name: "Safe name" } })).toBe(0);
+    expect((await client.organization.findUniqueOrThrow({ where: { name: "Restricted name" } })).status).toBe("DRAFT");
+    expect(await client.deal.count({ where: { legacyId: "DO-NOT-PUBLISH" } })).toBe(0);
+  });
+
+  it("reuses a bare legacy name only when already public, without publishing the organization", async () => {
+    const name = "Previously disclosed placeholder";
+    const legacy = await proposal("LEGACY-NAME");
+    legacy.decisions[0].data = { ...legacy.decisions[0].data, buyer: name };
+    await applyProposal(client, legacy, digest(legacy));
+    const where = { name };
+    const org = await client.organization.findUniqueOrThrow({ where });
+    expect(org.status).toBe("DRAFT");
+    const next = await proposal("REUSED-NAME");
+    next.decisions[0].data = { ...next.decisions[0].data, publicParticipantNames: true, buyer: name };
+    await client.dealParticipant.updateMany({ where: { organizationId: org.id }, data: { displayName: "Different name" } });
+    await expect(checkPublicCounterparties(client, next)).rejects.toThrow("unpublished organization");
+    await client.dealParticipant.updateMany({ where: { organizationId: org.id }, data: { displayName: name } });
+    await client.organization.update({ where, data: { description: "Private profile" } });
+    await expect(checkPublicCounterparties(client, next)).rejects.toThrow("unpublished organization");
+    await client.organization.update({ where, data: { description: null } });
+    expect(await checkPublicCounterparties(client, next)).not.toContain(name);
+    await applyProposal(client, next, digest(next));
+    expect(await client.organization.findUniqueOrThrow({ where })).toMatchObject({ id: org.id, status: "DRAFT" });
+    expect(await client.dealParticipant.count({ where: { organizationId: org.id, displayName: name } })).toBe(2);
+  });
+
+  it("runs the weekly planner, rechecks all six outstanding issues, and does no work on replay", async () => {
+    const selections = (await readPublishedSelections()).filter(s =>
+      s.issue.edition >= "2026-11-14" && s.issue.edition <= "2026-12-19");
+    const target = { host: "127.0.0.1", database: "in-memory" };
+    // Isolate the six issues from unrelated synthetic memberships above.
+    await client.briefingDeal.deleteMany();
+    await client.briefingIssue.deleteMany();
+    const before = await snapshot(client);
+    const review = planWeeklySync(selections, before, target);
+    await checkPublicCounterparties(client, review.proposal);
+    const input = reviewedWeeklyProposal(review, digest(review), "Isolated integration test");
+    const result = await applyProposal(client, input, digest(input), digest(review));
+    await expect(previousWeeklyReceipt(client, digest(review))).resolves.toEqual({ alreadyApplied: true, manifestHash: digest(input) });
+    await expect(previousWeeklyReceipt(client, "0".repeat(64))).rejects.toThrow("No committed weekly import");
+    expect(result).toMatchObject({ issueCount: 6, cardCount: 150, alreadyApplied: false });
+    const after = await snapshot(client);
+    expect(after.records.length - before.records.length).toBe(113);
+    expect(after.issues.flatMap(i => i.deals)).toHaveLength(150);
+    expect(new Set(after.issues.flatMap(i => i.deals.map(d => d.dealId))).size).toBe(113);
+    expect(planWeeklySync(selections, after, target).proposal.issues).toEqual([]);
+    expect((await applyProposal(client, input, digest(input))).alreadyApplied).toBe(true);
+    expect((await snapshot(client)).hash).toBe(after.hash);
+  }, 60000);
 });

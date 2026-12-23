@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { digest, editionSchema, issueSchema, normalizeName, sourceKey, type Issue, type Card } from "./archive";
-import { prepareDealRows } from "../../src/modules/imports/deals";
+import { prepareBriefingDealRows } from "../../src/modules/imports/deals";
 
 export interface SnapshotDeal {
   id: string; legacyId: string; target: string; date: string; status: string;
@@ -50,7 +50,8 @@ export function validateApprovedProposal(input: unknown) {
     if (!row.verifiedAnnouncementDate || !row.verificationSourceUrl || !sourceKey(row.verificationSourceUrl)) throw new Error(`Missing verified announcement date or source: ${key}`);
     if (row.action === "CREATE") {
       const card = proposal.issues.find(i => i.edition === row.edition)!.cards.find(c => c.key === row.cardKey)!;
-      const prepared = prepareDealRows([{ ...row.data, id: row.canonicalId }]);
+      if (row.data?.exactStructure !== undefined && (!card.transactionType.trim() || row.data.exactStructure !== card.transactionType)) throw new Error(`Exact structure must match the published card: ${key}`);
+      const prepared = prepareBriefingDealRows([{ ...row.data, id: row.canonicalId }]);
       if (prepared.errors.length || prepared.prepared.length !== 1) throw new Error(`Invalid deal data: ${key}: ${prepared.errors.map(e => e.message).join(", ")}`);
       if (!sourceKey(String(row.data?.sourceUrl ?? "")) || !row.data?.date || !row.data?.status) throw new Error(`Missing verified source, date or status: ${key}`);
       if (prepared.prepared[0].date.slice(0,10) !== row.verifiedAnnouncementDate || sourceKey(String(row.data?.sourceUrl)) !== sourceKey(row.verificationSourceUrl)) throw new Error(`Deal date or source differs from verified evidence: ${key}`);

@@ -1,3 +1,4 @@
+import { dealTypeLabels } from "@/lib/deal-structure";
 import type { DealListView } from "@/modules/shared/types";
 
 export const DEAL_SCREEN_KEYS = [
@@ -39,7 +40,7 @@ export function filterDealScreen<T extends DealListView>(deals: T[], params: URL
     if (briefing && !deal.briefings?.some((issue) => issue.edition === briefing)) return false;
     if (sectors.size && !sectors.has(deal.sector)) return false;
     if (regions.size && !regions.has(deal.region)) return false;
-    if (categories.size && !deal.category.some((category) => categories.has(category))) return false;
+    if (categories.size && !dealTypeLabels(deal).some((category) => categories.has(category))) return false;
     if (status && status !== deal.status) return false;
     if (country && country !== deal.country) return false;
     if (subsector && subsector !== deal.subsector) return false;
@@ -61,7 +62,7 @@ export function filterDealScreen<T extends DealListView>(deals: T[], params: URL
     if (!search) return true;
     return [
       deal.title, deal.target, deal.buyer, deal.seller, deal.legacyId,
-      ...(deal.legacyIdAliases ?? []), ...deal.category, deal.subsector,
+      ...(deal.legacyIdAliases ?? []), ...dealTypeLabels(deal), deal.subsector,
     ].some((value) => value.toLowerCase().includes(search));
   });
 }

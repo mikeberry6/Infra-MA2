@@ -1,5 +1,6 @@
 "use client";
 
+import { dealTypeLabels, dealTypeOptions } from "@/lib/deal-structure";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
@@ -14,6 +15,13 @@ import { useScrolledPast } from "@/hooks/useScrolledPast";
 // in src/lib/fund-name-utils.ts. When you add an alias there, also add a
 // short-name entry here for the alias *target* if needed.
 const BUYER_SHORT_NAMES: Record<string, string> = {
+  "Hellenic Innovation & Infrastructure Fund": "HIIF",
+  "International Public Partnerships": "INPP",
+  "Transportation Equipment Network": "TEN",
+  "Indonesia Investment Authority": "INA",
+  "AMPYR Distributed Energy": "AMPYR",
+  "Northern Recycling Solutions": "Northern Recycling",
+  "Alliance de l’énergie de l’Est": "Alliance de l’Est",
   "Ontario Teachers' Pension Plan": "OTPP",
   "Harbert Management Corporation": "Harbert",
   "Nature Infrastructure Capital": "Nature Infra",
@@ -263,6 +271,7 @@ function FilterBar({
   onSecondaryChange: (key: DealScreenKey, value: string) => void;
   onClearAll: () => void;
 }) {
+  const types = useMemo(() => dealTypeOptions(CATEGORIES, deals), [deals]);
   const secondaryGroups = (["briefing", ...SECONDARY_DEAL_KEYS] as const).flatMap((key) => {
     const value = params.get(key);
     return value ? [{
@@ -306,7 +315,7 @@ function FilterBar({
               },
               {
                 label: "Type",
-                options: CATEGORIES,
+                options: types,
                 selected: activeCategories,
                 onToggle: onToggleCategory,
                 getColor: getCategoryColor,
@@ -347,7 +356,7 @@ function FilterBar({
           />
           <MultiSelectDropdown
             label="Type"
-            options={CATEGORIES}
+            options={types}
             selected={activeCategories}
             onToggle={onToggleCategory}
             getColor={getCategoryColor}
@@ -403,7 +412,7 @@ function DealCard({
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <StatusBadge status={deal.status} />
         <Tag color={getSectorColor(deal.sector)}>{deal.sector}</Tag>
-        {deal.category.map((category) => (
+        {dealTypeLabels(deal).map((category) => (
           <Tag key={category} color={getCategoryColor(category)}>{category}</Tag>
         ))}
         {deal.sourceUrl && <DealSourceLink deal={deal} />}
@@ -582,7 +591,7 @@ function DealTable({
                     </td>
                     <td className="px-3 py-3 align-top">
                       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
-                        {deal.category.map((cat) => (
+                        {dealTypeLabels(deal).map((cat) => (
                           <Tag key={cat} color={getCategoryColor(cat)}>{cat}</Tag>
                         ))}
                       </div>
@@ -811,7 +820,7 @@ function DealDrawer({
               <span className="type-micro">{deal.subsector}</span>
             )}
             <div className="h-3 w-px bg-[var(--border)]" />
-            {deal.category.map((cat) => (
+            {dealTypeLabels(deal).map((cat) => (
               <Tag key={cat} color={getCategoryColor(cat)}>{cat}</Tag>
             ))}
             <div className="h-3 w-px bg-[var(--border)]" />

@@ -32,30 +32,23 @@ interface FundRow {
   breakdown: { activity: string; count: number }[];
 }
 
-function deriveFundRanking(deals: DealListView[]): FundRow[] {
-  const fundActivities: Record<string, Record<string, number>> = {};
+export function deriveFundRanking(deals: DealListView[]): FundRow[] {
+  const fundActivities: Record<string, Record<string, number>> = Object.create(null);
 
   for (const d of deals) {
-    for (const cat of d.category) {
-      const act = baseActivity(cat);
-
-      if (act === "Sale") {
-        if (d.seller.startsWith("N/A")) continue;
-        const sellers = splitEntities(d.seller);
-        for (const rawSeller of sellers) {
-          const seller = normalizeFundName(rawSeller);
-          if (NON_INFRA_FUND_ENTITIES.has(seller)) continue;
-          if (!fundActivities[seller]) fundActivities[seller] = {};
-          fundActivities[seller][act] = (fundActivities[seller][act] ?? 0) + 1;
-        }
-      } else {
-        const buyers = splitEntities(d.buyer);
-        for (const rawBuyer of buyers) {
-          const buyer = normalizeFundName(rawBuyer);
-          if (NON_INFRA_FUND_ENTITIES.has(buyer)) continue;
-          if (!fundActivities[buyer]) fundActivities[buyer] = {};
-          fundActivities[buyer][act] = (fundActivities[buyer][act] ?? 0) + 1;
-        }
+    for (const act of new Set(d.category.map(baseActivity))) {
+      const role = act === "Sale" ? "SELLER" : "BUYER";
+      const parties = d.participants?.filter(p => p.role === role);
+      // Structured participants preserve ampersands in names such as
+      // Hellenic Innovation & Infrastructure Fund. Some legacy records
+      // repeat the whole consortium display string for every participant.
+      const names = parties?.length
+        ? parties.flatMap(p => p.name.split(" / "))
+        : splitEntities(role === "SELLER" ? d.seller : d.buyer);
+      for (const name of new Set(names.map(n => normalizeFundName(n.trim())))) {
+        if (!name || name === "N/A" || name === "—" || NON_INFRA_FUND_ENTITIES.has(name)) continue;
+        if (!fundActivities[name]) fundActivities[name] = {};
+        fundActivities[name][act] = (fundActivities[name][act] ?? 0) + 1;
       }
     }
   }

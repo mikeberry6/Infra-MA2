@@ -270,4 +270,6 @@ When adding deals to `src/data/deals.ts`:
 - If the buyer is not an infrastructure fund, add them to `NON_INFRA_FUND_BUYERS` in `DynamicInsightsHero.tsx`
 - If a buyer or seller name is a variant of an existing fund (e.g. `"CVC (CVC DIF)"` for `"CVC DIF"`), add it to `FUND_NAME_ALIASES` in `DynamicInsightsHero.tsx`
 - Use existing `DealSector`, `DealRegion`, `DealCategory`, and `DealStatus` union types
-- **Do NOT batch-add deals without user review** — always confirm individual deals with the user before adding them
+- The owner approved the 113 transactions in the November 14 through December 19, 2026 briefings, including Transportation / Europe for Logoplaste. See `audits/briefing-deals/owner-approval-2026-12-22.json`.
+- For future weekly issues, **the final published email is the owner’s approval of every selected deal for the Deal Tape**. Include the selected website rows and refreshed inventory in the same publication change, following `scripts/briefing-deals/README.md`. Reuse existing transactions across recaps. Do not ask the owner to approve these selections again. The protected production database step still applies.
+- Drafts and research alone authorize no additions. For deals outside the final weekly email, continue to confirm individual deals with the user before batch additions.
