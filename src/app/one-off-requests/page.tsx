@@ -9,6 +9,14 @@ export const metadata: Metadata = {
 
 const ONE_OFF_REQUESTS = [
   {
+    title: "2026 global infrastructure investment profiles",
+    description:
+      "308 one-page profiles through December 18, including 121 in North America. The linked cover breaks down the profiles by sector, region and transaction status.",
+    href: "/one-off-requests/2026-Global-Infrastructure-Investment-Profiles.pdf",
+    format: "PDF",
+    date: "Dec 2026",
+  },
+  {
     title: "2026 global infrastructure deal book",
     description:
       "597 direct fund investments and 129 institutional deals disclosed through December 17, 2026, grouped by sector and subsector. Each entry includes the buyer and location.",
