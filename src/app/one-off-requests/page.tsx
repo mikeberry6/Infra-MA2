@@ -11,7 +11,7 @@ const ONE_OFF_REQUESTS = [
   {
     title: "2026 global infrastructure investment profiles",
     description:
-      "263 one-page profiles through December 17, including 98 in North America. The linked cover breaks down the profiles by sector, region, investment classification and transaction status.",
+      "256 deals disclosed through December 17, including 96 in North America. The index groups targets by subsector and region, links to one-page profiles and flags four deals pending verification.",
     href: "/one-off-requests/2026-Global-Infrastructure-Investment-Profiles.pdf",
     format: "PDF",
     date: "Dec 2026",
